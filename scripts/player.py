@@ -13,7 +13,7 @@ HIDE = ('1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', 
 
 class Player(Character):
     def __init__(self, game, position):
-        super().__init__('models/player/Knight.glb', hide_parts=HIDE, upright_fix=True, position=position)
+        super().__init__('models/player/Knight.glb', hide_parts=HIDE, position=position)
         self.game = game
         self.radius = PLAYER['radius']
         self.upgraded = False

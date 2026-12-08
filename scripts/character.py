@@ -23,13 +23,11 @@ def flat(v):
 class Character(Entity):
     radius = .6
 
-    def __init__(self, model_rel, hide_parts=(), upright_fix=False, **kwargs):
+    def __init__(self, model_rel, hide_parts=(), **kwargs):
         super().__init__(shader=DUNGEON_SHADER, **kwargs)
         self.actor = assets.actor(model_rel)
         self.actor.reparent_to(self)
-        # 플레이어(기사) 모델은 Ursina(Y-up)에서 누워 보이므로 90도 세운다. 몬스터는 보정하지 않는다.
-        if upright_fix:
-            self.actor.set_p(90)
+        self.stand_upright()
         for part in hide_parts:
             for np in self.actor.find_all_matches(f'**/{part}'):
                 np.hide()
@@ -44,6 +42,26 @@ class Character(Entity):
         self.flash_color = Vec4(1, 1, 1, 0)
         self.frozen = False
         self.alive = True
+
+    def stand_upright(self):
+        """모델을 똑바로 세우고 정면이 +Z(rotation_y=0 일 때의 앞)를 보게 맞춘다.
+        모델을 불러오는 방식(로더/캐시)에 따라 축이 달라질 수 있어서, 각도를 고정하지 않고 관절 위치로 판단한다.
+          1) 머리 관절이 위(+Y)에 오도록 세운다.
+          2) 오른손이 +X(오른쪽)에 오도록 돌린다. → 정면이 +Z
+        """
+        a = self.actor
+        head = a.expose_joint(None, 'modelRoot', 'head')
+        if not head.is_empty():
+            p = head.get_pos(self)
+            if abs(p.z) > abs(p.y) * 1.5:
+                a.set_p(90 if p.z > 0 else -90)
+            elif p.y < 0:
+                a.set_r(180)
+        right = a.expose_joint(None, 'modelRoot', 'handslot.r')
+        left = a.expose_joint(None, 'modelRoot', 'handslot.l')
+        if not right.is_empty() and not left.is_empty():
+            if right.get_pos(self).x < left.get_pos(self).x:
+                a.set_h(a.get_h() + 180)
 
     # ------------------------------------------------------------ animation
     def has_anim(self, name):

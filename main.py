@@ -13,6 +13,9 @@ loadPrcFileData('', '\n'.join([
     'framebuffer-multisample 1',
     'multisamples 4',
     'audio-library-name p3openal_audio',
+    # 모델 캐시를 끈다: 예전에 다른 로더로 변환된 캐시가 남아 있으면 PC마다 모델 방향이 달라진다
+    'model-cache-dir ',
+    'model-cache-models 0',
 ]))
 
 from ursina import Ursina, application, color, window  # noqa: E402
