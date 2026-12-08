@@ -8,3 +8,7 @@ save.json
 settings.json
 autotest_out/
 *.log
+
+# 빌드 결과물
+build/
+dist/
