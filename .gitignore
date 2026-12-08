@@ -1,0 +1,10 @@
+# 가상환경 / 캐시
+.venv/
+__pycache__/
+*.pyc
+
+# 실행 중 생성되는 파일
+save.json
+settings.json
+autotest_out/
+*.log
